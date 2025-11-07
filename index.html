@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maxillo Score Hub</title>
+    
+    <!-- Učitavanje Tailwind CSS-a -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Učitavanje Google Fonta (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Učitavanje ikonica (Lucide) -->
+    <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide.min.js"></script>
+
+    <style>
+        /* Osnovni stilovi i tamna pozadina sa teksturom */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Tamno plava pozadina sa suptilnim radijalnim gradijentom za "Dark Contrast" */
+            background-color: #0D1117;
+            background-image: radial-gradient(ellipse at top, #1a2332, #0D1117 70%);
+            background-attachment: fixed;
+            color: #E6EDF3; /* Svetla boja teksta za kontrast */
+        }
+
+        /* Glavni "Glassmorphism" stil za panele */
+        .glass-pane {
+            /* Polu-prozirna tamno plava pozadina */
+            background-color: rgba(22, 27, 34, 0.6); 
+            /* Efekat zamućenja pozadine (frosted glass) */
+            backdrop-filter: blur(16px) saturate(120%);
+            -webkit-backdrop-filter: blur(16px) saturate(120%);
+            /* Tanka bela ivica za "white accent" i iluziju stakla */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem; /* 16px */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* Stil za Neumorphism-inspired input polja */
+        .neumorph-input {
+            background-color: rgba(13, 17, 23, 0.6); /* Tamnija, udubljena pozadina */
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.3); /* Unutrašnja senka za "pressed" efekat */
+        }
+        .neumorph-input:focus {
+            outline: none;
+            border-color: rgba(59, 130, 246, 0.7); /* Plavi fokus ring */
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Stil za tamne skrolbarove */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0D1117;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #30363D;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4A5562;
+        }
+
+        /* Klasa za animaciju pojavljivanja sadržaja */
+        .content-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Stilovi za kartice sa detaljima */
+        .detail-card {
+            background-color: rgba(13, 17, 23, 0.4); /* Tamnija pozadina za unutrašnje kartice */
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem; /* 12px */
+            transition: all 0.3s ease;
+        }
+        .detail-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        
+        <!-- === Side Traka (Navigacija) === -->
+        <aside class="w-full md:w-80 lg:w-96 p-4 md:p-6 md:h-screen md:sticky md:top-0">
+            <div class="glass-pane h-full flex flex-col p-5">
+                
+                <!-- Logo i Naslov -->
+                <div class="flex items-center space-x-3 mb-6 pb-4 border-b border-gray-700/50">
+                    <div class="p-2 bg-blue-600 rounded-lg shadow-lg">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2.09961C6.54961 2.09961 2.09961 6.54961 2.09961 12C2.09961 17.4504 6.54961 21.9004 12 21.9004C17.4504 21.9004 21.9004 17.4504 21.9004 12C21.9004 6.54961 17.4504 2.09961 12 2.09961ZM12 20.1004C7.52721 20.1004 3.89961 16.4728 3.89961 12C3.89961 7.52721 7.52721 3.89961 12 3.89961C16.4728 3.89961 20.1004 7.52721 20.1004 12C20.1004 16.4728 16.4728 20.1004 12 20.1004Z" fill="white"/>
+                            <path d="M12.7499 15.2216C12.7499 15.2216 12.3533 16.0354 11.2499 16.0354C10.1465 16.0354 9.7499 15.2216 9.7499 15.2216C9.7499 15.2216 8.52674 12.8943 8.16309 11.5392C7.79944 10.184 8.71881 9.0709 8.71881 9.0709C8.71881 9.0709 9.94197 7.95779 11.2499 7.95779C12.5578 7.95779 13.781 9.0709 13.781 9.0709C13.781 9.0709 14.6991 10.184 14.3369 11.5392C13.9732 12.8943 12.7499 15.2216 12.7499 15.2216Z" fill="white"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-xl font-bold text-white">Maxillo Score Hub</h1>
+                </div>
+
+                <!-- Pretraga -->
+                <div class="relative mb-4">
+                    <input type="text" id="search-input" placeholder="Brza pretraga skorova..."
+                           class="w-full pl-10 pr-4 py-2.5 text-sm neumorph-input text-gray-200 rounded-lg transition-all duration-300">
+                    <div id="search-icon" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                </div>
+
+                <!-- Navigacija / Lista skorova -->
+                <nav class="flex-1 overflow-y-auto pr-2 -mr-2">
+                    <ul id="nav-list" class="space-y-1">
+                        <!-- JS će popuniti ovu listu -->
+                    </ul>
+                </nav>
+
+                <div class="mt-4 pt-4 border-t border-gray-700/50 text-xs text-gray-500 text-center">
+                    © 2025 Maxillo Hub. Sva prava zadržana.
+                </div>
+            </div>
+        </aside>
+
+        <!-- === Glavni Sadržaj === -->
+        <main id="content-display" class="flex-1 p-4 md:p-8 lg:p-10">
+            <!-- JS će popuniti ovaj deo -->
+            <div classs="content-fade-in">
+                <div class="glass-pane p-8 lg:p-12 h-full">
+                    <h1 class="text-4xl font-bold text-white mb-4">Dobrodošli u Maxillo Score Hub</h1>
+                    <p class="text-lg text-gray-300 mb-6">Vaš centralni resurs za radiološke i kliničke klasifikacije u maksilofacijalnoj hirurgiji.</p>
+                    <p class="text-gray-400">Izaberite sistem klasifikacije iz menija sa leve strane da biste videli detalje, ili koristite brzu pretragu za pronalaženje specifičnog skora.</p>
+                    
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="detail-card p-5">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <i data-lucide="book-open-check" class="text-blue-400"></i>
+                                <h3 class="text-lg font-semibold text-white">Edukacija</h3>
+                            </div>
+                            <p class="text-sm text-gray-400">Pristupite detaljnim opisima, kriterijumima i kliničkom značaju za svaki skor.</p>
+                        </div>
+                        <div class="detail-card p-5">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <i data-lucide="calculator" class="text-green-400"></i>
+                                <h3 class="text-lg font-semibold text-white">Kalkulatori</h3>
+                            </div>
+                            <p class="text-sm text-gray-400">Koristite interaktivne kalkulatore za brzu procenu (npr. Lund-Mackay, House-Brackmann).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- === Modal za Kalkulatore === -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden" onclick="closeModal()"></div>
+    <div id="modal-container" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-2xl p-4 hidden">
+        <div class="glass-pane border-blue-500/50 border-2">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-5 border-b border-gray-700/50">
+                <h2 id="modal-title" class="text-2xl font-bold text-white">Kalkulator</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div id="modal-body" class="p-6 max-h-[70vh] overflow-y-auto">
+                <!-- JS će popuniti ovaj deo -->
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // === BAZA PODATAKA (Svi skorovi) ===
+        // Svi podaci su preuzeti iz vašeg priloga
+        const dataStore = {
+            "le_fort": {
+                title: "Le Fort I–III (Midface Fracture Classification)",
+                category: "Midface Trauma",
+                definicija: "Klasična anatomska podela midface fraktura koja opisuje tri tipa „transverse/piramidal/kraniofacijalne“ disjunkcije srednjeg lica. Namenjena je brzom opisu topologije loma i orijentaciji hirurškog pristupa.",
+                klasifikacija: [
+                    { type: "Le Fort I", desc: "Horizontalni prelom kroz alveolarni deo maksile: separacija zubne arkade od gornjeg lica (prelazi kroz maxillary sinuse, pterygoid plate involvement)." },
+                    { type: "Le Fort II", desc: "Piramidalna disjunkcija: prelaz iz gornjeg zuba/nasalnog mosta ka infraorbitalnom rimu i maksili (central midface)." },
+                    { type: "Le Fort III", desc: "Kraniofacijalna disjunkcija (cranio-facial separation): prelazi kroz zygomatic arches, lateral orbital rims i naso-frontal region; midface se odvoji od baze lobanje." }
+                ],
+                na_snimcima: "Postojanje preloma pterygoidnih pločica — ključno za potvrdu Le Fort frakture. Kontinuitet infraorbitalnog ruba, zygomaticomaxillary buttressa, lateronazalnih sutura i zygomaticofrontal suture. Merenje dislokacije (mm) i smer dislokacije.",
+                kriterijumi: "Kategorizacija po anatomskim planovima i uključivanju pterygoidnih pločica. U reportu beleži: tip (I/II/III), bilateralnost, comminution, prisustvo zubne ili sinusne penetracije, i relevantne komplikacije (CSF leak, očni problemi).",
+                znacaj: "Le Fort III označava tešku disjunkciju, često zahteva multiplanarni pristup i moguću neurohiruršku saradnju. Le Fort I često utiče na okluziju.",
+                razlika: "Prednost: univerzalno prepoznatljiv i brz. Nedostatak: ograničen u 3D detaljima. Za detaljniju dokumentaciju koristi AO CMF kodiranje.",
+                reference: "Radiopaedia; AJR",
+                hasCalculator: false
+            },
+            "ao_cmf": {
+                title: "AO CMF Klasifikacija",
+                category: "Sveobuhvatni Protokoli",
+                definicija: "Hijerarhijska, numerička klasifikacija razvijena od AO Foundation za standardizovano kodiranje kranio-maksilofacijalnih preloma (mandibula, midface, skull base, cranial vault). Cilj: precizno opisivanje lokacije, morfologije i težine preloma.",
+                struktura: "Level 1: osnovna lokacija (npr. mandible, midface). Level 2: podregion unutar anatomske regije. Level 3: morfologija i detalji preloma (simple vs comminuted). Dodatni modifikatori: otvoren/zatvoren prelom, status mekog tkiva.",
+                na_snimcima: "Precizna topografska lokalizacija preloma u odnosu na AO zone. Comminution, broj fragmenata, odnos prema ključnim buttress tačkama. Preporučeno je koristiti 3D rekonstrukcije.",
+                znacaj: "Pogodan za kompleksne/fragmentovane traume i multicentrična istraživanja. Pomaže u izbora fiksacije (koliko tačaka, koje plate).",
+                reference: "AO Surgery Reference, PMC pregled",
+                hasCalculator: false
+            },
+            "zmc": {
+                title: "Zygomaticomaxillary Complex (ZMC)",
+                category: "Midface Trauma",
+                definicija: "Specifičan sistem za frakture zygomaticnog kompleksa (malar/zygoma) — fokus na tri-dimenzionalnu dislokaciju (pomak i rotacija) i zahvaćenost ključnih suturalnih i buttress struktura.",
+                klasifikacija_knight_north: [
+                    { type: "Group I", desc: "Undisplaced (minimalni pomak)." },
+                    { type: "Group II", desc: "Izolovani zygomatic arch fractures." },
+                    { type: "Group III", desc: "Body fractures bez rotacije." },
+                    { type: "Group IV", desc: "Medijalna rotacija/advancement." },
+                    { type: "Group V", desc: "Lateralna rotacija/retropulsion." },
+                    { type: "Alternativa (Zingg)", desc: "Zingg sistem je alternativa koja deli ZMC frakture u tipove A/B/C prema širini uključenosti i comminution." }
+                ],
+                na_snimcima: "Kontinuitet zygomatic arch, frontozygomatic suture, infraorbital rim i zygomaticomaxillary buttress. Merenje pomaka u mm i ugao rotacije zygome (važno za restauraciju orbitalnog volumena i estetske osi).",
+                sistematizacija: "Dokumentovati koje od 4-5 anatomski „tačaka“ su dislokovane; bilans fiksacije obično zavisi od broja uključenih buttressa (1-, 2- ili 3-point fixation).",
+                znacaj: "ZMC dislokacija utiče na okularnu funkciju (enophthalmos, diplopija); pristup i broj tačaka fiksacije planiraju se prema stepenu dislokacije.",
+                reference: "ResearchGate / PubMed",
+                hasCalculator: false
+            },
+            "noe": {
+                title: "NOE (Naso-Orbito-Ethmoid) - Markowitz & Manson",
+                category: "Midface Trauma",
+                definicija: "Klasifikacija povreda NOE kompleksa koja se bazira na stanju medialnog canthal ligamenta (MCT) i centralnog fragmenata — ključno za rekonstrukciju nosa, kanthusa i interpalpebral odnosa.",
+                klasifikacija: [
+                    { type: "Type I", desc: "MCT pričvršćen za veliki centralni fragment (relativno stabilno)." },
+                    { type: "Type II", desc: "MCT vezan za manje, comminuted fragmente (nestabilno, otežava re-attachment)." },
+                    { type: "Type III", desc: "Avulzija MCT iz kosti (severe comminution), zahteva re-anchoring / canthopexy." }
+                ],
+                na_snimcima: "Broj i veličina centralnih fragmenata oko nasoethmoidal kompleksa; prisustvo comminution; proširenje u ethmoidne ćelije. Prati se i prisustvo CSF leak.",
+                sistematizacija: "Kombinacija CT (za fragmente) i kliničkog pregleda (status MCT, canthal tendon test).",
+                znacaj: "Tip III ima najveći estetski i funkcionalni izazov (reimplantacija MCT; saradnja sa oftalmologom/plastičnim hirurgom).",
+                reference: "Radiopaedia; StatPearls; AO surgery reference",
+                hasCalculator: false
+            },
+            "condyle_fracture": {
+                title: "Frakture Mandibularnog Kondila (Spiessl & Schroll)",
+                category: "Mandibularna Trauma",
+                definicija: "Klasifikacije kondilarnog preloma kategorizuju lokaciju (intra-articular head, neck, subcondylar), tip displacement/dislocation i implikacije za temporomandibularnu funkciju.",
+                tipovi: [
+                    { type: "Intracapsular (condylar head)", desc: "Rizik za articular cartilage / disk povredu." },
+                    { type: "Neck (extracapsular)", desc: "Može dovesti do shortening ramusa i malokluzije." },
+                    { type: "Subcondylar", desc: "Ispod granice vrata kondila; često stabilniji." },
+                    { type: "Dodatni opis", desc: "Devijacija (medijalna/anteriorna/lateralna), dislokacija, comminution." }
+                ],
+                na_snimcima: "Položaj kondila u odnosu na glenoid fossa, prisustvo intra-articularnih fragmenata, stepen shortening ramusa i ugao dislokacije.",
+                znacaj: "Odlučivanje: konzervativno lečenje (za malo dislocirane) vs ORIF (za značajnu dislokaciju). Dugoročni rizici uključuju ankilozu.",
+                reference: "PubMed review (Spiessl & Schroll)",
+                hasCalculator: false
+            },
+            "orbital_fracture": {
+                title: "Orbitalne Frakture (Blow-out, Trapdoor)",
+                category: "Orbitalna Trauma",
+                definicija: "Orbital blow-out frakture: prelomi zidova orbite (floor/medial wall) koji mogu dovesti do hernijacije masnog tkiva i entrapmenta extraocular mišića. Trapdoor je poseban obrazac (češći kod dece) gde fragment „zatvara“ i inkarcira mišić.",
+                tipovi: [
+                    { type: "Trapdoor (pediatric pattern)", desc: "Linearni prelom sa inkarceracijom mišića → hitna repozicija da se spreči ishemija." },
+                    { type: "Extent-based", desc: "Mali/srednji/veliki defekt (npr. <1 cm / 1–2 cm / >2 cm) i kvantifikacija povećanja orbitalnog volumena (ml ili %)." },
+                    { type: "Opis", desc: "Prisustvo muscle entrapment, muscle edema, herniated orbital fat." }
+                ],
+                na_snimcima: "Coronal i sagittal CT su ključni: visulizacija entrapmenta (inferior rectus/medial rectus), količina hernije masnog tkiva, promene orbitalnog volumena. Forced duction test u kombinaciji s CT.",
+                znacaj: "Indikacije za hitnu operaciju: očni pokret ograničen s pozitivnim forced duction testom, persistentna diplopija, veliki defekt.",
+                reference: "Kuhn opisi i orbital fracture reviews. SpringerOpen",
+                hasCalculator: false
+            },
+            "hertel": {
+                title: "Hertel Exophthalmometry",
+                category: "Klinička Merenja",
+                definicija: "Instrumentalno merenje protruzije bulba u odnosu na lateral orbital rim (u mm). Koristi se za kvantifikaciju exophthalmos/enophthalmos pre i posle rekonstrukcije orbite.",
+                merenje: "Normalne vrednosti variraju; promene >2 mm između očiju su klinički relevantne. Na CT se izračunava orbitni volumen i upoređuje sa Hertel-om.",
+                sistematizacija: "U reportu beležiti Hertel vrednosti (pre/postoperativno); podudarati sa CT-volumetrijom ako je potrebno.",
+                znacaj: "Pomaže u planiranju rekonstrukcije poda orbite i za praćenje ishoda.",
+                reference: "Oftalmološki i trauma izvori. SpringerOpen",
+                hasCalculator: false
+            },
+            "lund_mackay": {
+                title: "Lund–Mackay Score (CT Sinusa)",
+                category: "Radiološki Skorovi",
+                definicija: "Polukvantitativni CT scoring sistem za sinusnu opstrukciju (svaki sinus ocenjen 0 = bez opstrukcije; 1 = delimična; 2 = potpuna). Standard u rhinologiji.",
+                na_snimcima: "Svaki maxillary, anterior/posterior ethmoid, frontal i sphenoid sinusi + ostiomeatal kompleks imaju bodovanje; rezultat sumira opseg sinusalne opstrukcije.",
+                sistematizacija: "Rezultat (0–24 total) može se koristiti u kliničkoj proceni upale/sinusitisa.",
+                znacaj: "Koristan pri planiranju operacija koje uključuju sinusne strukture (npr. frontal sinus management) i za procenu rizika infekcije/komplikacija.",
+                reference: "Opšta literatura o Lund-Mackay. MDPI",
+                hasCalculator: true
+            },
+            "frontal_sinus": {
+                title: "Frontal Sinus Klasifikacije",
+                category: "Radiološki Skorovi",
+                definicija: "Klasifikacije frontal sinusnih povreda grade involviranje anterior i posterior table, NFOT (nasofrontal outflow tract) i prisustvo posterior wall involvement/CSF leak — od važnosti za odluku o obliteraciji vs cranialization.",
+                na_snimcima: "Status anterior i posterior table, dislokacija posterior wall, prisustvo CSF leak, patenta NFOT ili ne, comminution.",
+                sistematizacija: "U reportu navesti: posterior table involvement (da/ne), NFOT patency, eventualni komunikacioni putevi sa intracraniumnim sadržajem.",
+                znacaj: "Kada posterior table uključen → česta indikacija za cranialization i neurokirurški pristup. Ako NFOT nepovratan → razmotriti obliteration.",
+                reference: "Frontal sinus management literatures. SpringerOpen",
+                hasCalculator: false
+            },
+            "occlusal_assessment": {
+                title: "Occlusal Assessment",
+                category: "Klinički Sistemi",
+                svrha: "Dokumentovanje okluzije (Angle klasifikacija), midline shift, missing/avulsed teeth, vertical dimension changes.",
+                dokumentacija: "Fotografski prilozi, dental models, opis: molar/canine relationship, occlusal cant (stepeni ili mm), presence of open bite.",
+                webapp: "Polja za unos: pre/op measurements, dental charting, upload intraoral slike/RVG.",
+                hasCalculator: false
+            },
+            "andreasen": {
+                title: "Andreasen Klasifikacija (Zubne Traume)",
+                category: "Klinički Sistemi",
+                svrha: "Klasifikacija stupnja dentalne povrede (subluxation, lateral luxation, intrusion, avulsion, crown/root fractures).",
+                unos: "Tip povrede, status pulpe, preporučeni endodontski postupak, fiksacija.",
+                hasCalculator: false
+            },
+            "house_brackmann": {
+                title: "House–Brackmann (Facial Nerve Grading)",
+                category: "Klinički Sistemi",
+                svrha: "Klinička ocena facijalnog živca (I = normal — VI = total paralysis).",
+                upotreba: "Polje za selekciju I–VI plus opis regiona (brow, eye, oral commissure) i photographic documentation.",
+                reference: "House, J. W., & Brackmann, D. E. (1985)",
+                hasCalculator: true
+            },
+            "mmo": {
+                title: "Interincisal Mouth-Opening (MMO)",
+                category: "Klinički Sistemi",
+                svrha: "Kvantifikacija otvaranja usta u mm; može se klasifikovati (normal, blago smanjeno, ozbiljno ograničeno).",
+                sistematizacija: "Polje za unos u mm, baseline i follow-up, povezivanje s fizioterapijom.",
+                hasCalculator: false
+            },
+            "proms": {
+                title: "PROMs (MFIQ, FACE-Q, VAS)",
+                category: "Klinički Sistemi",
+                svrha: "Patient Reported Outcome Measures (PROMs) za funkciju, bol i estetsko zadovoljstvo.",
+                implementacija: "Formulari za pacijente, score kalkulatori, trend grafici pre/posle operacije.",
+                hasCalculator: false
+            },
+            "stability_grading": {
+                title: "Intraoperative Fracture Stability Grading",
+                category: "Klinički Sistemi",
+                svrha: "Brza ocena stabilnosti (stable / partially stable / unstable) koja utiče na izbor fiksacije (plates/lag screws/MMF).",
+                dokumentacija: "Checkbox + kratak komentar (npr. „unstable at zygomaticomaxillary buttress; requires 3-point fixation“).",
+                hasCalculator: false
+            }
+        };
+
+        // === GLOBALNE VARIJABLE ===
+        const navList = document.getElementById('nav-list');
+        const contentDisplay = document.getElementById('content-display');
+        const searchInput = document.getElementById('search-input');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const modalContainer = document.getElementById('modal-container');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+
+        // === INICIJALIZACIJA APLIKACIJE ===
+        document.addEventListener('DOMContentLoaded', () => {
+            populateNav();
+            // Inicijalizacija Lucide ikonica
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+            
+            // Event listeneri
+            searchInput.addEventListener('input', performSearch);
+        });
+
+        // === POPUNJAVANJE NAVIGACIJE ===
+        function populateNav() {
+            navList.innerHTML = ''; // Očisti listu
+            const categories = {};
+
+            // Grupiši po kategorijama
+            Object.keys(dataStore).forEach(key => {
+                const item = dataStore[key];
+                const category = item.category || "Opšte";
+                if (!categories[category]) {
+                    categories[category] = [];
+                }
+                categories[category].push({ key, title: item.title });
+            });
+
+            // Renderuj kategorije i linkove
+            Object.keys(categories).sort().forEach(category => {
+                // Dodaj header kategorije
+                const categoryHeader = document.createElement('li');
+                categoryHeader.className = 'pt-3 pb-1 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider';
+                categoryHeader.textContent = category;
+                navList.appendChild(categoryHeader);
+
+                // Dodaj linkove za tu kategoriju
+                categories[category].forEach(item => {
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    a.textContent = item.title;
+                    a.dataset.key = item.key;
+                    a.className = 'flex justify-between items-center w-full px-3 py-2 text-sm text-gray-300 rounded-lg hover:bg-white/10 transition-all duration-200';
+                    a.onclick = (e) => {
+                        e.preventDefault();
+                        renderContent(item.key);
+                    };
+                    
+                    // Dodaj ikonicu ako ima kalkulator
+                    if (dataStore[item.key].hasCalculator) {
+                        const icon = document.createElement('i');
+                        icon.dataset.lucide = "calculator";
+                        icon.className = "w-4 h-4 text-blue-400";
+                        a.appendChild(icon);
+                    }
+                    
+                    li.appendChild(a);
+                    navList.appendChild(li);
+                });
+            });
+            
+            // Ponovo inicijalizuj ikonice nakon dodavanja
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        // === RENDER Sadržaja ===
+        function renderContent(key) {
+            const item = dataStore[key];
+            if (!item) {
+                contentDisplay.innerHTML = `<div class="glass-pane p-8"><h2 class="text-2xl text-red-400">Greška</h2><p class="text-gray-300">Traženi sadržaj nije pronađen.</p></div>`;
+                return;
+            }
+
+            let html = `<div class="glass-pane p-6 md:p-8 lg:p-10 content-fade-in">`;
+            
+            // Naslov i dugme za kalkulator
+            html += `<div class="flex justify-between items-start mb-6 pb-4 border-b border-gray-700/50">`;
+            html += `<div>
+                        <h1 class="text-3xl lg:text-4xl font-bold text-white mb-2">${item.title}</h1>
+                        <p class="text-base text-blue-300">${item.category || ''}</p>
+                     </div>`;
+            if (item.hasCalculator) {
+                html += `<button onclick="openModal('${key}')" class="flex-shrink-0 ml-4 inline-flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow-lg hover:bg-blue-700 transition-all duration-300">
+                            <i data-lucide="calculator" class="w-5 h-5"></i>
+                            <span>Otvori Kalkulator</span>
+                         </button>`;
+            }
+            html += `</div>`;
+
+            // Dinamičko renderovanje sekcija
+            // Koristimo lepša imena za ključeve
+            const fieldMap = {
+                definicija: { label: "Definicija i Svrha", icon: "book-open" },
+                svrha: { label: "Svrha", icon: "target" },
+                struktura: { label: "Struktura / Nivoi", icon: "layers" },
+                klasifikacija: { label: "Klasifikacija / Tipovi", icon: "list-tree" },
+                klasifikacija_knight_north: { label: "Klasifikacija (Knight & North)", icon: "list-tree" },
+                tipovi: { label: "Tipovi / Kategorije", icon: "list-tree" },
+                na_snimcima: { label: "Šta Gledati na Snimcima (CT/CBCT)", icon: "scan-eye" },
+                merenje: { label: "Merenje i Praćenje", icon: "ruler" },
+                kriterijumi: { label: "Kriterijumi i Sistematizacija", icon: "clipboard-check" },
+                sistematizacija: { label: "Sistematizacija", icon: "clipboard-check" },
+                dokumentacija: { label: "Način Dokumentovanja", icon: "file-text" },
+                unos: { label: "Potrebni Unosi", icon: "edit-3" },
+                upotreba: { label: "Klinička Upotreba", icon: "user-check" },
+                webapp: { label: "Implementacija u Aplikaciji", icon: "smartphone" },
+                implementacija: { label: "Implementacija", icon: "smartphone" },
+                znacaj: { label: "Klinički Značaj", icon: "activity" },
+                razlika: { label: "Prednosti i Nedostaci", icon: "git-compare" },
+                reference: { label: "Reference", icon: "link" }
+            };
+
+            html += `<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">`;
+            
+            Object.keys(item).forEach(prop => {
+                if (fieldMap[prop] && item[prop]) {
+                    html += `<div class="detail-card p-5">`;
+                    html += `<h3 class="flex items-center text-lg font-semibold text-white mb-3">
+                                <i data-lucide="${fieldMap[prop].icon}" class="w-5 h-5 mr-3 text-blue-400"></i>
+                                ${fieldMap[prop].label}
+                             </h3>`;
+                    
+                    const content = item[prop];
+                    
+                    // Ako je niz (npr. klasifikacija)
+                    if (Array.isArray(content)) {
+                        html += `<ul class="space-y-3 pl-2">`;
+                        content.forEach(subItem => {
+                            html += `<li class="text-sm text-gray-300">
+                                       <strong class="text-gray-100">${subItem.type}:</strong> ${subItem.desc}
+                                     </li>`;
+                        });
+                        html += `</ul>`;
+                    } 
+                    // Ako je običan tekst
+                    else {
+                        html += `<p class="text-sm text-gray-300 leading-relaxed">${content}</p>`;
+                    }
+                    
+                    html += `</div>`;
+                }
+            });
+            
+            html += `</div></div>`; // Zatvori grid i glass-pane
+            contentDisplay.innerHTML = html;
+            
+            // Ponovo inicijalizuj ikonice
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        // === PRETRAGA ===
+        function performSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            if (query === "") {
+                populateNav(); // Pokaži sve ako je pretraga prazna
+                return;
+            }
+
+            navList.innerHTML = ''; // Očisti listu
+            let hasResults = false;
+
+            Object.keys(dataStore).forEach(key => {
+                const item = dataStore[key];
+                const titleMatch = item.title.toLowerCase().includes(query);
+                const categoryMatch = item.category && item.category.toLowerCase().includes(query);
+                
+                // Jednostavna pretraga ključnih reči unutar definicije
+                const contentMatch = item.definicija && item.definicija.toLowerCase().includes(query);
+
+                if (titleMatch || categoryMatch || contentMatch) {
+                    hasResults = true;
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    a.textContent = item.title;
+                    a.dataset.key = key;
+                    a.className = 'flex justify-between items-center w-full px-3 py-2 text-sm text-gray-300 rounded-lg hover:bg-white/10 transition-all duration-200';
+                    a.onclick = (e) => {
+                        e.preventDefault();
+                        renderContent(key);
+                    };
+                    
+                    if (item.hasCalculator) {
+                        const icon = document.createElement('i');
+                        icon.dataset.lucide = "calculator";
+                        icon.className = "w-4 h-4 text-blue-400";
+                        a.appendChild(icon);
+                    }
+                    
+                    li.appendChild(a);
+                    navList.appendChild(li);
+                }
+            });
+
+            if (!hasResults) {
+                navList.innerHTML = `<li class="px-3 py-2 text-sm text-gray-500">Nema rezultata.</li>`;
+            }
+            
+            // Ponovo inicijalizuj ikonice
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        // === MODAL (Kalkulator) ===
+        function openModal(key) {
+            const item = dataStore[key];
+            modalTitle.textContent = `${item.title} - Kalkulator`;
+            modalBody.innerHTML = renderCalculator(key); // Renderuj specifični kalkulator
+            
+            modalBackdrop.classList.remove('hidden');
+            modalContainer.classList.remove('hidden');
+            
+            // Ponovo inicijalizuj ikonice
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        function closeModal() {
+            modalBackdrop.classList.add('hidden');
+            modalContainer.classList.add('hidden');
+            modalBody.innerHTML = ''; // Očisti telo modala
+        }
+
+        // === RENDER KALKULATORA ===
+        function renderCalculator(key) {
+            if (key === 'lund_mackay') {
+                return `
+                    <p class="text-sm text-gray-300 mb-6">Ocenite svaki sinus (0 = bez opstrukcije, 1 = delimična, 2 = potpuna).</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                        ${renderLundMackayInput('Maxillary (Levo)', 'lm_max_l')}
+                        ${renderLundMackayInput('Maxillary (Desno)', 'lm_max_r')}
+                        ${renderLundMackayInput('Ant. Ethmoid (Levo)', 'lm_ant_eth_l')}
+                        ${renderLundMackayInput('Ant. Ethmoid (Desno)', 'lm_ant_eth_r')}
+                        ${renderLundMackayInput('Post. Ethmoid (Levo)', 'lm_post_eth_l')}
+                        ${renderLundMackayInput('Post. Ethmoid (Desno)', 'lm_post_eth_r')}
+                        ${renderLundMackayInput('Sphenoid (Levo)', 'lm_sph_l')}
+                        ${renderLundMackayInput('Sphenoid (Desno)', 'lm_sph_r')}
+                        ${renderLundMackayInput('Frontal (Levo)', 'lm_front_l')}
+                        ${renderLundMackayInput('Frontal (Desno)', 'lm_front_r')}
+                        ${renderLundMackayInput('Ostiomeatal Comp. (Levo)', 'lm_omc_l', true)}
+                        ${renderLundMackayInput('Ostiomeatal Comp. (Desno)', 'lm_omc_r', true)}
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-gray-700/50 flex justify-between items-center">
+                        <button onclick="calculateLundMackay()" class="px-5 py-2.5 bg-blue-600 text-white font-semibold rounded-lg shadow-lg hover:bg-blue-700 transition-all duration-300">Izračunaj</button>
+                        <div class="text-right">
+                            <span class="text-sm text-gray-400">Ukupan Skor (0-24):</span>
+                            <span id="lm-result" class="text-3xl font-bold text-white ml-2">0</span>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (key === 'house_brackmann') {
+                const grades = [
+                    { grade: "I", desc: "Normalna funkcija u svim područjima." },
+                    { grade: "II", desc: "Blaga disfunkcija. Normalan tonus u mirovanju, blaga slabost pri pokretu, kompletno zatvaranje oka uz napor." },
+                    { grade: "III", desc: "Umerena disfunkcija. Očigledna (ali ne unakazujuća) asimetrija; primetni sinkinezisi, kontrakture. Kompletno zatvaranje oka uz napor." },
+                    { grade: "IV", desc: "Umereno-teška disfunkcija. Očigledna slabost i/ili asimetrija. Normalan tonus u mirovanju. Nekompletno zatvaranje oka." },
+                    { grade: "V", desc: "Teška disfunkcija. Jedva primetni pokreti. Asimetrija u mirovanju. Nekompletno zatvaranje oka." },
+                    { grade: "VI", desc: "Totalna paraliza. Bez pokreta, gubitak tonusa." }
+                ];
+                
+                let html = `
+                    <p class="text-sm text-gray-300 mb-6">Izaberite klinički nalaz pacijenta da biste videli odgovarajući House-Brackmann stepen.</p>
+                    <div class="space-y-4">
+                        <label for="hb-select" class="block text-sm font-medium text-gray-300">Izaberite Stepen:</label>
+                        <select id="hb-select" class="w-full p-3 neumorph-input text-gray-200 rounded-lg" onchange="showHBDescription(this.value)">
+                            <option value="">Izaberite...</option>
+                            ${grades.map((g, index) => `<option value="${index}">Stepen ${g.grade}</option>`).join('')}
+                        </select>
+                        <div id="hb-description" class="detail-card p-4 mt-4 min-h-[100px] text-gray-300">
+                            <p class="text-gray-500">Opis će se pojaviti ovde...</p>
+                        </div>
+                    </div>
+                    <script>
+                        const hbGrades = ${JSON.stringify(grades)};
+                        function showHBDescription(index) {
+                            const descEl = document.getElementById('hb-description');
+                            if (index === "") {
+                                descEl.innerHTML = '<p class="text-gray-500">Opis će se pojaviti ovde...</p>';
+                            } else {
+                                const grade = hbGrades[index];
+                                descEl.innerHTML = \`
+                                    <h4 class="font-bold text-lg text-white mb-2">Stepen \${grade.grade}</h4>
+                                    <p class="text-sm">\${grade.desc}</p>
+                                \`;
+                            }
+                        }
+                    <\/script>
+                `;
+                return html;
+            }
+
+            return '<p class="text-gray-400">Interaktivni kalkulator za ovaj skor trenutno nije dostupan.</p>';
+        }
+
+        // Pomoćna funkcija za Lund-Mackay inpute
+        function renderLundMackayInput(label, id, isOMC = false) {
+            const options = isOMC
+                ? `<option value="0">0 (Nije opstruiran)</option>
+                   <option value="2">2 (Opstruiran)</option>`
+                : `<option value="0">0 (Bez opstrukcije)</option>
+                   <option value="1">1 (Delimična)</option>
+                   <option value="2">2 (Potpuna)</option>`;
+            
+            return `
+                <div class="flex justify-between items-center">
+                    <label for="${id}" class="text-sm text-gray-300">${label}:</label>
+                    <select id="${id}" class="w-24 p-2 text-sm neumorph-input text-gray-200 rounded-md lm-score">
+                        ${options}
+                    </select>
+                </div>
+            `;
+        }
+        
+        // Logika kalkulatora
+        function calculateLundMackay() {
+            const scores = document.querySelectorAll('.lm-score');
+            let total = 0;
+            scores.forEach(select => {
+                total += parseInt(select.value, 10);
+            });
+            document.getElementById('lm-result').textContent = total;
+        }
+
+    </script>
+</body>
+</html>
